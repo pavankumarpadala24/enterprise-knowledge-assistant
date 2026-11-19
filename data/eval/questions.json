@@ -1,0 +1,19 @@
+[
+  {"question": "How many parallel attention heads does the base Transformer model use?", "expected_source": "attention.pdf", "expected_keyword": "parallel attention layers"},
+  {"question": "What translation quality score did the largest Transformer reach on the WMT 2014 English to German task?", "expected_source": "attention.pdf", "expected_keyword": "28.4"},
+  {"question": "Why are dot products divided by a scaling factor before the softmax?", "expected_source": "attention.pdf", "expected_keyword": "extremely small gradients"},
+  {"question": "Which optimization algorithm was used to train the Transformer?", "expected_source": "attention.pdf", "expected_keyword": "Adam"},
+  {"question": "What regularization techniques were applied while training the Transformer?", "expected_source": "attention.pdf", "expected_keyword": "Residual Dropout"},
+  {"question": "What are the two variants of the retrieval-augmented model, differing in how retrieved passages are used per generated token?", "expected_source": "rag_paper.pdf", "expected_keyword": "RAG-Sequence"},
+  {"question": "Which model fetches relevant documents in the retrieval-augmented approach?", "expected_source": "rag_paper.pdf", "expected_keyword": "DPR"},
+  {"question": "Which pretrained sequence-to-sequence model acts as the text generator in the retrieval-augmented approach?", "expected_source": "rag_paper.pdf", "expected_keyword": "BART"},
+  {"question": "What knowledge source supplies the non-parametric memory?", "expected_source": "rag_paper.pdf", "expected_keyword": "Wikipedia"},
+  {"question": "What library is used to search the dense vector index of documents?", "expected_source": "rag_paper.pdf", "expected_keyword": "FAISS"},
+  {"question": "What is the range of model sizes released in the Llama 2 family?", "expected_source": "llama2.pdf", "expected_keyword": "70 billion"},
+  {"question": "How much text was the Llama 2 base model trained on?", "expected_source": "llama2.pdf", "expected_keyword": "2 trillion"},
+  {"question": "Which method was used to align the chat models with human preferences?", "expected_source": "llama2.pdf", "expected_keyword": "RLHF"},
+  {"question": "What architectural change helps larger Llama 2 models use less memory during inference?", "expected_source": "llama2.pdf", "expected_keyword": "GQA"},
+  {"question": "How does Llama 2 compare with Llama 1 in input length?", "expected_source": "llama2.pdf", "expected_keyword": "context length"},
+  {"question": "How many days of paid time off do staff get each year?", "expected_source": "leave_policy.txt", "expected_keyword": "24 days"},
+  {"question": "How long can a new parent who is the main caregiver stay away from work?", "expected_source": "leave_policy.txt", "expected_keyword": "16 weeks"}
+]

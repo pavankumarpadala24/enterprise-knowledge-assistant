@@ -1,0 +1,14 @@
+groq
+langgraph
+langchain-text-splitters
+sentence-transformers
+faiss-cpu
+rank-bm25
+pypdf
+numpy
+fastapi
+uvicorn
+python-multipart
+pydantic
+streamlit
+requests
