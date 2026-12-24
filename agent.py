@@ -9,7 +9,7 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 import llm
-from scoring import valid_citations
+from scoring import citation_indices, valid_citations
 from config import settings
 from index_store import HybridIndex
 from ingestion import Chunk, build_chunks
@@ -222,7 +222,7 @@ class KnowledgeAgent:
         answer = llm.complete(GENERATE_PROMPT, prompt)
         if answer.strip().upper() in ("", "ABSTAIN", FALLBACK_MESSAGE.upper()):
             return self.fallback(state)
-        cited_numbers = sorted({int(number) for number in re.findall(r"\[(\d{1,6})\]", answer)})
+        cited_numbers = sorted(citation_indices(answer))
         citations = [
             {
                 "index": number,
@@ -238,7 +238,13 @@ class KnowledgeAgent:
     def verify(self, state):
         if state.get("outcome") != "answered" or not valid_citations(state):
             return {"grounded": False}
-        prompt = f"Context:\n{format_context(state['context_chunks'])}\n\nAnswer:\n{state['answer']}"
+        # Restrict the verifier to the passages the answer actually cited.
+        chunks = state["context_chunks"]
+        context = "\n\n".join(
+            f"[{index}] {chunks[index - 1].text}"
+            for index in sorted(citation_indices(state["answer"]))
+        )
+        prompt = f"Context:\n{context}\n\nAnswer:\n{state['answer']}"
         raw = llm.complete(VERIFY_PROMPT, prompt, expect_json=True)
         return {"grounded": parse_json(raw, {}).get("grounded") is True}
 

@@ -6,8 +6,6 @@ from scoring import summarize
 from config import settings
 
 
-
-
 def is_relevant(chunk, item):
     if chunk.source != item["expected_source"]:
         return False
