@@ -32,6 +32,7 @@ class AskResponse(BaseModel):
     answer: str
     citations: list[Citation]
     grounded: bool
+    outcome: Literal["answered", "abstained", "blocked", "smalltalk"]
     route: str
     trace: list[dict]
 

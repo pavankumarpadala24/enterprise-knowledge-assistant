@@ -2,10 +2,10 @@ import argparse
 import json
 from pathlib import Path
 
-from agent import KnowledgeAgent
+from scoring import summarize
 from config import settings
-from index_store import HybridIndex
-from reranker import Reranker
+
+
 
 
 def is_relevant(chunk, item):
@@ -51,16 +51,15 @@ def evaluate_retrieval(index, reranker, questions, top_k):
     return report
 
 
-def evaluate_groundedness(agent, questions):
-    grounded_count = 0
-    for number, item in enumerate(questions, start=1):
-        result = agent.ask(item["question"])
-        grounded_count += int(result["grounded"])
-        print(f"{number}/{len(questions)} grounded={result['grounded']}", flush=True)
-    return round(grounded_count / len(questions), 3)
+def evaluate_responses(agent, questions):
+    return summarize((item, agent.ask(item["question"])) for item in questions)
 
 
 def main():
+    from agent import KnowledgeAgent
+    from index_store import HybridIndex
+    from reranker import Reranker
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--questions", default="data/eval/questions.json")
     parser.add_argument("--top-k", type=int, default=settings.rerank_top_k)
@@ -68,12 +67,15 @@ def main():
     arguments = parser.parse_args()
 
     questions = json.loads(Path(arguments.questions).read_text(encoding="utf-8"))
+    answerable = [q for q in questions if not q.get("expect_abstention")]
+    if not answerable or arguments.top_k < 1:
+        parser.error("Provide answerable questions and a positive top-k")
     index = HybridIndex.load(settings.index_dir)
     reranker = Reranker()
-    report = evaluate_retrieval(index, reranker, questions, arguments.top_k)
+    report = evaluate_retrieval(index, reranker, answerable, arguments.top_k)
     if arguments.with_agent:
         agent = KnowledgeAgent(index, reranker)
-        report["groundedness_rate"] = evaluate_groundedness(agent, questions)
+        report["responses"] = evaluate_responses(agent, questions)
     print(json.dumps(report, indent=2))
 
 

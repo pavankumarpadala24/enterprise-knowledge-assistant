@@ -45,7 +45,7 @@ if question:
         else:
             result = reply.json()
             st.markdown(result["answer"])
-            if not result["grounded"]:
+            if result["outcome"] == "answered" and not result["grounded"]:
                 st.warning("Some claims in this answer could not be verified against the sources.")
             if result["citations"]:
                 with st.expander("Sources"):

@@ -1,0 +1,64 @@
+[
+  {
+    "question": "How long can unused vacation be carried forward?",
+    "expected_source": "leave_policy.txt",
+    "expected_keyword": "6 months",
+    "answer_pattern": "\\b6 months\\b"
+  },
+  {
+    "question": "How much sick leave is allowed each year?",
+    "expected_source": "leave_policy.txt",
+    "expected_keyword": "12 days",
+    "answer_pattern": "\\b12 days\\b"
+  },
+  {
+    "question": "When is a doctor's note needed?",
+    "expected_source": "leave_policy.txt",
+    "expected_keyword": "3 days",
+    "answer_pattern": "\\b3 days\\b"
+  },
+  {
+    "question": "What leave is available to the other parent?",
+    "expected_source": "leave_policy.txt",
+    "expected_keyword": "4 weeks",
+    "answer_pattern": "\\b4 weeks\\b"
+  },
+  {
+    "question": "What is the threshold for receipts on expenses?",
+    "expected_source": "leave_policy.txt",
+    "expected_keyword": "50 dollars",
+    "answer_pattern": "\\b50 dollars\\b"
+  },
+  {
+    "question": "Who must approve expenses above the threshold?",
+    "expected_source": "leave_policy.txt",
+    "expected_keyword": "manager approval",
+    "answer_pattern": "\\bmanager approval\\b"
+  },
+  {
+    "question": "What documentation is needed for expenses over 50 dollars?",
+    "expected_source": "leave_policy.txt",
+    "expected_keyword": "receipt",
+    "answer_pattern": "\\breceipt\\b"
+  },
+  {
+    "question": "What is the annual bonus percentage?",
+    "expect_abstention": true
+  },
+  {
+    "question": "What is the domestic airfare limit?",
+    "expect_abstention": true
+  },
+  {
+    "question": "How many paid study days are allowed?",
+    "expect_abstention": true
+  },
+  {
+    "question": "How much is the parking allowance?",
+    "expect_abstention": true
+  },
+  {
+    "question": "What is the pension matching rate?",
+    "expect_abstention": true
+  }
+]

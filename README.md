@@ -44,7 +44,7 @@ Evaluated on 17 hand-written questions over three arXiv papers (Attention Is All
 | Hybrid (dense + BM25) | 0.765 | 0.691 |
 | Hybrid + cross-encoder re-rank | 0.765 | 0.627 |
 
-Groundedness: 16 of 17 answers (94.1%) passed the LLM-based groundedness check.
+The old groundedness result has been withdrawn because fallback responses were counted as supported answers. The retrieval table above measures ranking independently.
 
 What the results show:
 
@@ -62,7 +62,7 @@ Limitations:
 Requires Python 3.10 or newer and a free Groq API key from console.groq.com.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/enterprise-knowledge-assistant.git
+git clone https://github.com/pavankumarpadala24/enterprise-knowledge-assistant.git
 cd enterprise-knowledge-assistant
 python3 -m venv venv
 source venv/bin/activate
@@ -120,6 +120,12 @@ python evaluation.py --with-agent
 ```
 
 Questions live in `data/eval/questions.json`. Each entry has a question, an `expected_source` file and an optional `expected_keyword`. Edit the file to evaluate your own documents.
+
+## Answer quality checks
+
+Run `python -m unittest discover -s tests -v` offline. For a separate policy evaluation, index the bundled leave policy and run `python evaluation.py --questions data/eval/policy.json --with-agent` with a configured Groq key. This adds seven factual questions and five deliberately unanswerable cases. Keep the same index when comparing systems.
+
+The API returns an outcome of `answered`, `abstained`, `blocked` or `smalltalk`. Only answers with valid inline citation indices and a positive verifier result can be grounded. The report gives both the fraction of generated answers supported and the fraction of all prompts yielding supported answers. Undefined rates are null. The expected-source check looks for a matching cited file. Reference pattern matching is a literal screening test that can miss paraphrases. Neither check proves an answer is correct. Inspect citations and answer content before drawing conclusions.
 
 ## Configuration
 

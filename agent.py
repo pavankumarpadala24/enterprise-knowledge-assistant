@@ -9,6 +9,7 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 import llm
+from scoring import valid_citations
 from config import settings
 from index_store import HybridIndex
 from ingestion import Chunk, build_chunks
@@ -42,7 +43,7 @@ REWRITE_PROMPT = (
 GENERATE_PROMPT = (
     "Answer the question using only the numbered context passages. "
     "Cite passages inline as [1], [2]. "
-    "If the context does not contain the answer, say you could not find it in the knowledge base."
+    "If you cannot answer from these passages, return exactly ABSTAIN."
 )
 VERIFY_PROMPT = (
     "Check whether every claim in the answer is supported by the context. "
@@ -67,6 +68,7 @@ class AgentState(TypedDict, total=False):
     attempts: int
     answer: str
     citations: list[dict]
+    outcome: str
     grounded: bool
     trace: Annotated[list[dict], operator.add]
 
@@ -171,10 +173,10 @@ class KnowledgeAgent:
         return state["route"]
 
     def smalltalk(self, state):
-        return {"answer": llm.complete(SMALLTALK_PROMPT, state["question"], temperature=0.3), "citations": [], "grounded": True}
+        return {"answer": llm.complete(SMALLTALK_PROMPT, state["question"], temperature=0.3), "citations": [], "grounded": False, "outcome": "smalltalk"}
 
     def refuse(self, state):
-        return {"answer": BLOCKED_MESSAGE, "citations": [], "grounded": True}
+        return {"answer": BLOCKED_MESSAGE, "citations": [], "grounded": False, "outcome": "blocked"}
 
     def expand(self, state):
         raw = llm.complete(EXPAND_PROMPT, state["standalone_question"], expect_json=True)
@@ -201,7 +203,7 @@ class KnowledgeAgent:
             return {"relevant": False}
         prompt = f"Question: {state['standalone_question']}\n\nContext:\n{format_context(chunks)}"
         raw = llm.complete(GRADE_PROMPT, prompt, expect_json=True)
-        return {"relevant": bool(parse_json(raw, {}).get("relevant", False))}
+        return {"relevant": parse_json(raw, {}).get("relevant") is True}
 
     def route_after_grade(self, state):
         if state["relevant"]:
@@ -218,7 +220,9 @@ class KnowledgeAgent:
         chunks = state["context_chunks"]
         prompt = f"Question: {state['standalone_question']}\n\nContext:\n{format_context(chunks)}"
         answer = llm.complete(GENERATE_PROMPT, prompt)
-        cited_numbers = sorted({int(number) for number in re.findall(r"\[(\d+)\]", answer)})
+        if answer.strip().upper() in ("", "ABSTAIN", FALLBACK_MESSAGE.upper()):
+            return self.fallback(state)
+        cited_numbers = sorted({int(number) for number in re.findall(r"\[(\d{1,6})\]", answer)})
         citations = [
             {
                 "index": number,
@@ -229,15 +233,17 @@ class KnowledgeAgent:
             for number in cited_numbers
             if 1 <= number <= len(chunks)
         ]
-        return {"answer": answer, "citations": citations}
+        return {"answer": answer, "citations": citations, "outcome": "answered"}
 
     def verify(self, state):
+        if state.get("outcome") != "answered" or not valid_citations(state):
+            return {"grounded": False}
         prompt = f"Context:\n{format_context(state['context_chunks'])}\n\nAnswer:\n{state['answer']}"
         raw = llm.complete(VERIFY_PROMPT, prompt, expect_json=True)
-        return {"grounded": bool(parse_json(raw, {}).get("grounded", False))}
+        return {"grounded": parse_json(raw, {}).get("grounded") is True}
 
     def fallback(self, state):
-        return {"answer": FALLBACK_MESSAGE, "citations": [], "grounded": True}
+        return {"answer": FALLBACK_MESSAGE, "citations": [], "grounded": False, "outcome": "abstained"}
 
     def ask(self, question, history=None):
         final_state = self.graph.invoke(
@@ -246,7 +252,8 @@ class KnowledgeAgent:
         return {
             "answer": final_state["answer"],
             "citations": final_state.get("citations", []),
-            "grounded": final_state.get("grounded", True),
+            "grounded": final_state.get("grounded", False),
+            "outcome": final_state["outcome"],
             "route": final_state.get("route", "retrieve"),
             "trace": final_state["trace"],
         }
